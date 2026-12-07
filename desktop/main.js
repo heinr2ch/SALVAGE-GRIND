@@ -54,7 +54,39 @@ try {
 } catch (e) { steam = null; }
 const steamInfo = () => { if (!steam) return null; try { return { name: steam.localplayer.getName(), id: String(steam.localplayer.getSteamId().steamId64) }; } catch (e) { return null; } };
 ipcMain.on("steam:ready", e => { e.returnValue = !!steam; });
-ipcMain.on("desk:info", e => { e.returnValue = { steam: steamInfo(), demo: !!BUILD.demo, store: BUILD.store || "", platform: process.platform }; });
+ipcMain.on("desk:info", e => { e.returnValue = { steam: steamInfo(), steamBuild: !!BUILD.steam, demo: !!BUILD.demo, store: BUILD.store || "", platform: process.platform }; });
+// Steam-Callbacks regelmäßig abarbeiten (Einladungen usw.)
+try { if (steam && steamLib && typeof steamLib.runCallbacks === "function") setInterval(() => { try { steamLib.runCallbacks(); } catch (e) {} }, 100); } catch (e) {}
+
+// Steam Cloud: Spielstand als eine Datei (save.json). Ohne Steam: nichts.
+const CLOUD_FILE = BUILD.demo ? "save-demo.json" : "save.json";
+ipcMain.handle("cloud:read", () => { try { if (!steam || !steam.cloud) return null; if (steam.cloud.isEnabledForApp && !steam.cloud.isEnabledForApp()) return null; if (steam.cloud.fileExists && !steam.cloud.fileExists(CLOUD_FILE)) return null; return steam.cloud.readFile(CLOUD_FILE) || null; } catch (e) { return null; } });
+ipcMain.handle("cloud:write", (e, text) => { try { if (!steam || !steam.cloud || typeof text !== "string" || text.length > 8e6) return false; return !!steam.cloud.writeFile(CLOUD_FILE, text); } catch (er) { return false; } });
+
+// Koop-Einladung über Steam: Lobby (nur Freunde) mit dem Tisch-Code anlegen, Einladungsfenster öffnen.
+// Nimmt ein Freund an, tritt sein Spiel der Lobby bei, liest den Code und setzt sich an den Tisch.
+let lobby = null, pendingJoin = "", winRef = null;
+const sendJoin = code => { code = String(code || "").replace(/[^A-Za-z0-9]/g, "").slice(0, 12); if (!code) return; pendingJoin = code; try { if (winRef && !winRef.isDestroyed()) winRef.webContents.send("steam:join", code); } catch (e) {} };
+async function joinLobbyId(id) { try { if (!steam || !id) return; const lb = await steam.matchmaking.joinLobby(BigInt(String(id))); const code = lb && lb.getData ? lb.getData("coop") : ""; sendJoin(code); try { lb && lb.leave && lb.leave(); } catch (e) {} } catch (e) {} }
+ipcMain.handle("steam:invite", async (e, code) => {
+  try {
+    if (!steam || !steam.matchmaking) return false;
+    code = String(code || "").replace(/[^A-Za-z0-9]/g, "").slice(0, 12); if (!code) return false;
+    if (!lobby) { const mm = steam.matchmaking, T = (mm.LobbyType || steamLib.matchmaking && steamLib.matchmaking.LobbyType || {}); lobby = await mm.createLobby(T.FriendsOnly !== undefined ? T.FriendsOnly : 1, 4); }
+    try { lobby.setData("coop", code); } catch (er) {}
+    if (typeof lobby.openInviteDialog === "function") lobby.openInviteDialog(); else steam.overlay.activateInviteDialog(lobby.id);
+    return true;
+  } catch (er) { return false; }
+});
+ipcMain.on("steam:pending", e => { e.returnValue = pendingJoin; pendingJoin = ""; });
+try {
+  if (steam && steam.callback && steam.callback.register) {
+    const C = steam.callback.SteamCallback || (steamLib.callback && steamLib.callback.SteamCallback) || {};
+    if (C.GameLobbyJoinRequested !== undefined) steam.callback.register(C.GameLobbyJoinRequested, v => { const id = v && (v.lobby_steam_id ?? v.lobbySteamId ?? v.lobby ?? Object.values(v).find(x => typeof x === "bigint")); joinLobbyId(id); });
+  }
+} catch (e) {}
+// Start über eine Einladung, während das Spiel noch nicht lief: Steam hängt +connect_lobby <id> an
+try { const i = process.argv.indexOf("+connect_lobby"); if (i >= 0 && process.argv[i + 1]) setTimeout(() => joinLobbyId(process.argv[i + 1]), 4000); } catch (e) {}
 // Erfolg-Kennung im Spiel → API-Name in Steamworks: ACH_<KENNUNG IN GROSSBUCHSTABEN>
 ipcMain.on("steam:ach", (e, id) => { try { if (steam) steam.achievement.activate("ACH_" + String(id).toUpperCase().replace(/[^A-Z0-9]/g, "_")); } catch (er) {} });
 ipcMain.on("steam:friends", () => { try { if (steam) steam.overlay.activateDialog(steamLib.overlay.Dialog.Friends); } catch (er) {} });
@@ -71,7 +103,7 @@ function getJSON(url) {
   }).on("error", fail));
 }
 ipcMain.handle("upd:check", async () => {
-  if (steam || process.env.SG_SMOKE) return { ok: false, why: "steam" };
+  if (steam || BUILD.steam || process.env.SG_SMOKE) return { ok: false, why: "steam" };
   try {
     const list = await getJSON(`https://api.github.com/repos/${REPO}/releases?per_page=10`);
     const rel = (Array.isArray(list) ? list : []).find(r => !r.draft && /^desktop-v/.test(r.tag_name)); if (!rel) return { ok: false };
@@ -144,7 +176,8 @@ function createWindow() {
   // Kein Browser-Gefühl: kein Kontextmenü, kein Zoomen per Strg+Mausrad
   win.webContents.on("context-menu", e => e.preventDefault());
   win.webContents.setVisualZoomLevelLimits(1, 1).catch(() => {});
-  win.once("ready-to-show", () => { win.maximize(); win.show(); });
+  winRef = win;
+  win.once("ready-to-show", () => { win.maximize(); if (BUILD.steam && !process.env.SG_SMOKE) win.setFullScreen(true); win.show(); });
   win.loadURL(ORIGIN + "/index.html").then(() => migrate(win));
   // Selbsttest beim Bauen (SG_SMOKE=1): Seite laden, prüfen, ob das Spiel läuft, dann beenden
   if (process.env.SG_SMOKE === "1") win.webContents.once("did-finish-load", () => setTimeout(async () => {

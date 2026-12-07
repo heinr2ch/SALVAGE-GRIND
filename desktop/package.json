@@ -1,7 +1,7 @@
 {
   "name": "salvage-grind",
   "productName": "Salvage & Grind",
-  "version": "1.27.2",
+  "version": "1.28.0",
   "description": "Salvage & Grind – Slot-Sammlung mit fünf Welten (nur Spielgeld, Early Access)",
   "author": {
     "name": "heinr2ch",
@@ -17,6 +17,9 @@
     "dist:win": "node prepare.js && electron-builder -c builder.json --win nsis dir --x64 --publish never",
     "dist:mac": "node prepare.js && electron-builder -c builder.json --mac zip --x64 --arm64 --publish never",
     "dist:linux": "node prepare.js && electron-builder -c builder.json --linux AppImage deb dir --x64 --publish never"
+  },
+  "dependencies": {
+    "steamworks.js": "0.4.0"
   },
   "devDependencies": {
     "electron": "33.2.1",

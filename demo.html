@@ -5725,9 +5725,10 @@ function forceWin(results) {
 
 /* ---------- Version und Änderungsprotokoll ---------- */
 // Schema: Beta 0.MINOR.PATCH — neue Features erhöhen MINOR, Korrekturen und kleine Verbesserungen PATCH. 1.0 bleibt der fertigen Version vorbehalten.
-const GAME_VERSION = "1.27.2";
+const GAME_VERSION = "1.28.0";
 const RELEASE_NAME = "Closed Beta 1.0";   // wird zu „Public Beta“, sobald das Spiel auf Steam ist
 const CHANGELOG = [
+  { v: "1.28.0", date: "07.12.2026", title: "Steam-Ausgabe vorbereitet", items: ["Steam-Version: Open Beta, Steam-Konto statt Anmeldung, Spielstand in der Steam Cloud", "Koop: Steam-Freunde direkt an den Tisch einladen", "Steam-Erfolge für alle 38 Medaillen", "Steam-Demo: Sternenwrack komplett spielbar"] },
   { v: "1.27.2", date: "07.12.2026", title: "Obere Leiste aufgeräumt", items: ["Funk-Anzeige komplett entfernt", "Wochen-Ereignis sitzt rechts in der Zeile mit dem Logo", "Knöpfe oben immer in einer Zeile – wird es eng, werden sie zu Symbolen"] },
   { v: "1.27.1", date: "07.12.2026", title: "Mehr Platz und Musik-Knopf", items: ["Wochen-Ereignis als kleine Pille neben den Boosts – Details per Klick", "Funk läuft jetzt als Pixel-Laufschrift unten im Fahrzeug-Fenster", "Turbo-Knopf sitzt in der Bedienzeile bei Einsatz und Autospin", "Musik-Knopf oben: Aus, Soundtrack A oder B direkt wählen"] },
   { v: "1.27.0", date: "07.12.2026", title: "Neue Musik", items: ["Neue Musik in allen fünf Welten: eigene Stücke statt Synth-Schleifen", "Bei Freispielen und Bonus blendet die Musik auf eine schnellere Feature-Version über", "Einstellungen: Soundtrack A oder B wählbar, gilt in allen Welten", "Eigene Gewinn-Fanfare je Welt, Komet-Klang beim seltenen Moment, eigene Musik im Koop-Automaten"] },
@@ -9786,7 +9787,7 @@ HELP_RULES.unshift(
   setTimeout(check, 3000); setInterval(check, 6 * 3600 * 1000);
 })();
 
-/* ---------- Demo (Steam): nur Sternenwrack und das erste Fahrzeug ---------- */
+/* ---------- Demo (Steam): nur Sternenwrack (komplett) ---------- */
 (function demo() {
   if (!window.SG_DEMO) return;
   document.documentElement.classList.add("sg-demo");
@@ -9808,11 +9809,11 @@ HELP_RULES.unshift(
   </style>`);
   document.body.insertAdjacentHTML("beforeend", `<div class="demo-cta" id="demoCta" hidden role="dialog" aria-modal="true" aria-labelledby="demoT"><div>
     <h2 id="demoT">Das war die Demo</h2>
-    <p id="demoWhy">In der Demo fliegst du das erste Fahrzeug in Sternenwrack.</p>
-    <ul><li>🚀 Frachtkreuzer und Sternenträger</li><li>🌊 Treibgut · ⚙️ Eisenfront · 🏙️ Neustadt</li><li>🌴 Und ein geheimes Level …</li></ul>
+    <p id="demoWhy">In der Demo spielst du Sternenwrack.</p>
+    <ul>${window.SG_STEAM ? "" : "<li>🚀 Frachtkreuzer und Sternenträger</li>"}<li>🌊 Treibgut · ⚙️ Eisenfront · 🏙️ Neustadt</li><li>🌴 Und ein geheimes Level …</li></ul>
     <div class="row"><button type="button" class="go" id="demoGo">Vollversion auf Steam</button><button type="button" class="no" id="demoNo">Weiter in der Demo</button></div></div></div>
     <button type="button" class="demo-tag" id="demoTag">Demo</button>`);
-  const cta = why => { $("demoWhy").textContent = why || "In der Demo fliegst du das erste Fahrzeug in Sternenwrack."; $("demoCta").hidden = false; try { sfx.click(); } catch (e) {} };
+  const cta = why => { $("demoWhy").textContent = why || (window.SG_STEAM ? "In der Demo spielst du Sternenwrack komplett." : "In der Demo fliegst du das erste Fahrzeug in Sternenwrack."); $("demoCta").hidden = false; try { sfx.click(); } catch (e) {} };
   $("demoGo").onclick = () => { if (store) window.open(store, "_blank"); $("demoCta").hidden = true; };
   $("demoNo").onclick = () => { $("demoCta").hidden = true; };
   $("demoTag").onclick = () => cta();
@@ -9820,8 +9821,8 @@ HELP_RULES.unshift(
   // Andere Welten: nur in der Vollversion
   document.addEventListener("click", e => { const a = e.target.closest("a[href]"); if (!a) return;
     if (a.closest(".mm-strip, #introWorlds, #worldGrid") || /(treibgut|eisenfront|neustadt|neonkueste)\//.test(a.getAttribute("href") || "")) { e.preventDefault(); e.stopImmediatePropagation(); cta("Diese Welt gibt es in der Vollversion."); } }, true);
-  // Fahrzeugwechsel: nur in der Vollversion
-  document.addEventListener("click", e => { if (e.target.closest("#vehBtn")) { e.preventDefault(); e.stopImmediatePropagation(); cta("Das nächste Fahrzeug gibt es in der Vollversion. Dein Fortschritt aus der Demo wird übernommen."); } }, true);
+  // Steam-Demo: Sternenwrack komplett (alle Fahrzeuge). Browser-Demo: nur das erste Fahrzeug.
+  if (!window.SG_STEAM) document.addEventListener("click", e => { if (e.target.closest("#vehBtn")) { e.preventDefault(); e.stopImmediatePropagation(); cta("Das nächste Fahrzeug gibt es in der Vollversion. Dein Fortschritt aus der Demo wird übernommen."); } }, true);
 })();
 
 /* ---------- Entwickler-Intro: KIneArbyte-Video beim ersten Start pro Sitzung (überspringbar), Logo im Hauptmenü ---------- */
@@ -13661,6 +13662,61 @@ html body .bets .aurow > #turbo { border-radius: 99px; padding: 6px 10px; font-s
     if (!row) { row = document.createElement("div"); row.className = "aurow"; au.parentNode.insertBefore(row, au); row.appendChild(au); }
     if (t.parentNode !== row) { t.classList.remove("chip"); row.insertBefore(t, au); } };
   run(); [500, 1500, 3000].forEach(ms => setTimeout(run, ms));
+})();
+
+(function sgSteamMode() {
+  if (!window.SG_STEAM) return;
+  document.documentElement.classList.add("sg-steam");
+  const st = document.createElement("style"); st.textContent = `
+html.sg-steam #acct, html.sg-steam #guestPill, html.sg-steam #acctOut, html.sg-steam #acctIn, html.sg-steam #guestLogin, html.sg-steam #pwaRow, html.sg-steam #sgInstall, html.sg-steam #pwHint { display: none !important; }
+#coSteamInv { display: inline-flex; align-items: center; gap: 6px; margin: 6px 0; padding: 8px 14px; border-radius: 99px; border: 1px solid rgba(102,192,244,.55); background: rgba(102,192,244,.14); color: #cfeeff; font: 800 .8rem system-ui; cursor: pointer; }
+#coSteamInv:hover { background: rgba(102,192,244,.24); }`; document.head.appendChild(st);
+  const S = window.sgSteam || null;
+
+  /* ---------- Steam Cloud ---------- */
+  if (S && S.cloudRead && S.cloudWrite) {
+    const SKIP = /^(sg-|heat|welten-heat|welten-cloud-|beta:)/;   // nur Spielstand, keine Mess- und Sitzungsdaten
+    const dump = () => { const d = {}; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && !SKIP.test(k)) d[k] = localStorage.getItem(k); } } catch (e) {} return d; };
+    const lt = () => { try { return +localStorage.getItem("welten-cloud-t") || 0; } catch (e) { return 0; } };
+    let lastSent = "";
+    async function push(force) {
+      try { if (typeof saveGame === "function" && typeof ready !== "undefined" && ready) saveGame(); } catch (e) {}
+      const d = dump(), body = JSON.stringify(d); if (!force && body === lastSent) return;
+      const t = Date.now(); const ok = await S.cloudWrite(JSON.stringify({ v: 1, t, d }));
+      if (ok) { lastSent = body; try { localStorage.setItem("welten-cloud-t", String(t)); } catch (e) {} }
+    }
+    (async function pull() {
+      try {
+        const raw = await S.cloudRead(); if (!raw) { setTimeout(() => push(true), 8000); return; }
+        const c = JSON.parse(raw); if (!c || !c.d || !c.t) return;
+        let again = false; try { again = sessionStorage.getItem("sg-cloud-pulled") === String(c.t); } catch (e) {}
+        if (c.t > lt() + 3000 && !again) {
+          try { saveGame = function () {}; if (typeof flushSave === "function") flushSave = async function () {}; } catch (e) {}   // alten Stand beim Neuladen nicht zurückschreiben
+          Object.keys(c.d).forEach(k => { try { localStorage.setItem(k, c.d[k]); } catch (e) {} });
+          try { localStorage.setItem("welten-cloud-t", String(c.t)); sessionStorage.setItem("sg-cloud-pulled", String(c.t)); } catch (e) {}
+          try { if (typeof toast === "function") toast("Spielstand aus der Steam Cloud geladen", "#66c0f4"); } catch (e) {}
+          setTimeout(() => location.reload(), 600);
+        }
+      } catch (e) {}
+    })();
+    setInterval(() => push(false), 60000);
+    document.addEventListener("visibilitychange", () => { if (document.hidden) push(false); });
+    addEventListener("beforeunload", () => { push(false); });
+  }
+
+  /* ---------- Koop: Steam-Freund einladen ---------- */
+  if (S && S.invite) {
+    setInterval(() => {
+      const co = document.getElementById("coop"); if (!co || co.hidden || typeof CO === "undefined" || !CO.tid) { const b = document.getElementById("coSteamInv"); if (b && (!co || co.hidden || !CO.tid)) b.remove(); return; }
+      if (document.getElementById("coSteamInv")) return;
+      const host = co.querySelector(".cw") || co;
+      host.insertAdjacentHTML("afterbegin", `<button type="button" id="coSteamInv"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><circle cx="5.5" cy="6" r="2.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M1.5 13c.6-2.4 2.2-3.6 4-3.6s3.4 1.2 4 3.6M12 5v5M9.5 7.5h5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Steam-Freund einladen</button>`);
+      document.getElementById("coSteamInv").onclick = async () => { const ok = await S.invite(CO.tid); try { toast(ok ? "Steam-Einladung geöffnet – wähle einen Freund aus." : "Steam-Einladung hat nicht geklappt. Code teilen: " + CO.tid, ok ? "#66c0f4" : "#ffc94a"); } catch (e) {} };
+    }, 1000);
+    const join = code => { if (!code) return; try { if (typeof coOpen === "function") coOpen(); if (typeof coJoin === "function") coJoin(code); toast("Einladung angenommen – du sitzt am Koop-Tisch.", "#66c0f4"); } catch (e) {} };
+    if (S.onJoin) S.onJoin(code => { if (typeof ready !== "undefined" && !ready) setTimeout(() => join(code), 3000); else join(code); });
+    setTimeout(() => { try { const c = S.pendingJoin && S.pendingJoin(); if (c) join(c); } catch (e) {} }, 6000);
+  }
 })();
 /*MENU-JS-END*/
 /* ---------- Start-Knopf: Feedback beim Drücken, Drehen, Gewinnen ---------- */

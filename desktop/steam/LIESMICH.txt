@@ -23,13 +23,28 @@ Steam-Anbindung – was wo hingehört
 4) „Spielt gerade“ in der Steam-Freundesliste (Welt + Credits):
    Steamworks → Community → Rich Presence → Dateien aus richpresence/ hochladen (german.vdf, english.vdf).
 
-5) Erfolge: In Steamworks mit API-Namen ACH_<KENNUNG> anlegen (Kennungen aus der Liste ACH im Spiel, z. B. ACH_FIRSTWIN).
+5) Erfolge: steam-assets/achievements/achievements.csv (38 Stück, API-Name, Name + Beschreibung in 7 Sprachen,
+   Bilddateien). In Steamworks → Statistiken & Erfolge je Zeile anlegen und die beiden Bilder (freigeschaltet / gesperrt,
+   256×256) hochladen. Das Spiel meldet Erfolge automatisch, auch rückwirkend.
 
-6) Steam Cloud: „Auto-Cloud“ einschalten. Spielstände liegen im Ordner der App-Daten:
-   Windows: %APPDATA%/Salvage & Grind/Local Storage/
-   Mac:     ~/Library/Application Support/Salvage & Grind/Local Storage/
-   Linux:   ~/.config/Salvage & Grind/Local Storage/
-   Zusätzlich speichert das Spiel online im Konto (Anmeldename + Passwort).
+6) Steam Cloud: Steamworks → Steam Cloud → „Steam Cloud aktivieren“, Kontingent z. B. 10 MB und 5 Dateien pro Nutzer.
+   KEIN Auto-Cloud nötig: Das Spiel schreibt seinen Spielstand selbst als save.json (Demo: save-demo.json),
+   jede Minute und beim Schließen. Auf einem neuen PC wird der neuere Stand automatisch geladen.
 
 7) Discord: Im Developer Portal unter „Rich Presence → Art Assets“ ein Bild mit dem Namen „logo“ hochladen
    (steam-assets/discord_logo_1024.png).
+
+8) Steam-Ausgabe bauen (seit 1.28.0): NICHT den Workflow im öffentlichen Repo nehmen (der ist verschlüsselt, mit Beta-Key),
+   sondern im privaten Quell-Repo: Actions → „Steam-Versionen bauen“ → Run workflow (Mac nur bei Bedarf anhaken, kostet mehr).
+   Ergebnis (Artefakte, 3 Tage): Steam-Salvage-and-Grind-<version>-windows.zip / -linux.zip / Steam-…-mac-….zip, je Voll und Demo.
+   Diese Ausgabe: „Open Beta“, kein Beta-Key, Steam-Name als Konto (kein Login), Steam Cloud, Koop-Einladung über Steam,
+   startet im Vollbild (F11 schaltet um), keine eigenen Updates (macht Steam).
+
+9) Koop-Einladung: Im Koop-Automaten gibt es „Steam-Freund einladen“. Das Spiel legt eine Freundes-Lobby mit dem Tisch-Code an
+   und öffnet das Steam-Einladungsfenster. In Steamworks muss dafür nichts eingestellt werden.
+
+10) Noch offen: Steam-Ranglisten. Der eingebaute Steam-Baustein (steamworks.js) kann keine Bestenlisten. Die Ranglisten im Spiel
+   (Freunde, weltweit, Saison) laufen weiter über unsere eigene Online-Datenbank.
+
+11) Testen ohne eigene App-ID: steam_appid.txt mit 480 (Steams Test-App „Spacewar“) neben die .exe legen, Steam starten,
+   dann Spiel starten. Erfolge/Cloud gehen damit nicht, aber Steam-Name, Overlay und Einladungen schon.

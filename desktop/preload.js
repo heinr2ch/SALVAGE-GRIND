@@ -1,7 +1,15 @@
 // Brücke zur Seite: Steam-Erfolge, Steam-Name, „Spielt gerade“ für Steam und Discord. Sonst nichts.
 const { contextBridge, ipcRenderer } = require("electron");
 const on = ipcRenderer.sendSync("steam:ready");
-if (on) contextBridge.exposeInMainWorld("sgSteam", { activate: id => ipcRenderer.send("steam:ach", String(id)), friends: () => ipcRenderer.send("steam:friends") });
+if (on) contextBridge.exposeInMainWorld("sgSteam", {
+  activate: id => ipcRenderer.send("steam:ach", String(id)),
+  friends: () => ipcRenderer.send("steam:friends"),
+  cloudRead: () => ipcRenderer.invoke("cloud:read"),
+  cloudWrite: text => ipcRenderer.invoke("cloud:write", String(text)),
+  invite: code => ipcRenderer.invoke("steam:invite", String(code)),
+  pendingJoin: () => ipcRenderer.sendSync("steam:pending"),
+  onJoin: fn => ipcRenderer.on("steam:join", (e, code) => fn(String(code))),
+});
 const info = ipcRenderer.sendSync("desk:info") || {};
 contextBridge.exposeInMainWorld("sgDesk", {
   info: () => info,

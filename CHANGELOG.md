@@ -2,6 +2,12 @@
 
 Versionsschema: **Beta 0.MINOR.PATCH**. Neue Features erhöhen MINOR, Korrekturen und kleine Verbesserungen PATCH. Version 1.0 ist der fertigen Fassung vorbehalten.
 
+## Beta 1.28.0 · Steam-Ausgabe vorbereitet · 07.12.2026
+- Steam-Version: Open Beta, Steam-Konto statt Anmeldung, Spielstand in der Steam Cloud
+- Koop: Steam-Freunde direkt an den Tisch einladen
+- Steam-Erfolge für alle 38 Medaillen
+- Steam-Demo: Sternenwrack komplett spielbar
+
 ## Beta 1.27.2 · Obere Leiste aufgeräumt · 07.12.2026
 - Funk-Anzeige komplett entfernt
 - Wochen-Ereignis sitzt rechts in der Zeile mit dem Logo

@@ -1,8 +1,9 @@
 // Kopiert die fünf Welten nach desktop/app, baut die Schriften lokal ein und stellt die Welt-Links auf lokale Dateien um.
 const fs = require("fs"), path = require("path");
 const ROOT = path.join(__dirname, ".."), APP = path.join(__dirname, "app");
-// Demo (SG_DEMO=1): nur Sternenwrack, nur das erste Fahrzeug. Steam-/Discord-IDs kommen aus Umgebungsvariablen (GitHub-Variablen).
+// Demo (SG_DEMO=1): nur Sternenwrack (Browser-Demo: erstes Fahrzeug, Steam-Demo: komplett). Steam-/Discord-IDs kommen aus Umgebungsvariablen (GitHub-Variablen).
 const DEMO = process.env.SG_DEMO === "1";
+const STEAMB = process.env.SG_STEAM_BUILD === "1";   // Steam-Ausgabe: offen (ohne Beta-Key), Vollbild, ohne eigene Updates
 const WORLDS = DEMO ? [""] : ["", "treibgut/", "eisenfront/", "neustadt/", "neonkueste/"];
 const STEAM = path.join(__dirname, "steam");
 const appId = (DEMO ? process.env.SG_STEAM_DEMO_APPID : process.env.SG_STEAM_APPID) || "";
@@ -11,8 +12,8 @@ for (const f of ["steam_appid.txt", "discord_appid.txt", "build.json"]) fs.rmSyn
 if (/^\d+$/.test(appId)) fs.writeFileSync(path.join(STEAM, "steam_appid.txt"), appId);
 if (/^\d{10,25}$/.test(process.env.SG_DISCORD_APPID || "")) fs.writeFileSync(path.join(STEAM, "discord_appid.txt"), process.env.SG_DISCORD_APPID);
 const store = /^\d+$/.test(mainId) && mainId !== "480" ? "https://store.steampowered.com/app/" + mainId + "/" : "";
-fs.writeFileSync(path.join(STEAM, "build.json"), JSON.stringify({ demo: DEMO, store }));
-console.log(DEMO ? "DEMO-Ausgabe" : "Vollversion", "· Steam", appId || "aus", "· Discord", process.env.SG_DISCORD_APPID ? "an" : "aus");
+fs.writeFileSync(path.join(STEAM, "build.json"), JSON.stringify({ demo: DEMO, store, steam: STEAMB }));
+console.log(DEMO ? "DEMO-Ausgabe" : "Vollversion", STEAMB ? "für Steam" : "", "· Steam", appId || "aus", "· Discord", process.env.SG_DISCORD_APPID ? "an" : "aus");
 const SITE = /https:\/\/heinr2ch\.github\.io\/(?:SALVAGE-GRIND|salvage-grind|STERNENWRACK|salvage-and-grind)\/((?:treibgut|eisenfront|neustadt|neonkueste)\/)?/g;
 
 fs.rmSync(APP, { recursive: true, force: true });
@@ -27,6 +28,7 @@ for (const f of ["THIRD_PARTY_NOTICES.md"]) if (fs.existsSync(path.join(ROOT, f)
 
 // Closed Beta (tools/seal.py): Welten liegen verschlüsselt als spiel.bin neben einer Startseite mit Key-Abfrage; die Demo kommt offen aus demo.html
 const SEALED = fs.existsSync(path.join(ROOT, "spiel.bin"));
+if (STEAMB && SEALED) throw new Error("Steam-Ausgabe nur aus dem privaten Quell-Repo bauen (unverschlüsselt)");
 for (const w of WORLDS) {
   const up = w ? "../" : "./";
   if (SEALED && !DEMO) {
@@ -42,6 +44,10 @@ for (const w of WORLDS) {
   s = s.replace(SITE, (m, sub) => up + (sub || "") + "index.html");
   s = s.replace('/github\\.io$/.test(location.hostname) ? "_self" : "_blank"', '"_self"');
   if (DEMO) s = s.replace("<head>", `<head><script>window.SG_DEMO = 1; window.SG_STORE = ${JSON.stringify(store)};</script>`);
+  if (STEAMB) {   // Steam: Open Beta, Steam-Name als Konto (kein eigenes Login), siehe tools/steam_parts.py
+    s = s.replace(/Closed Beta/g, "Open Beta");
+    s = s.replace("<head>", `<head><script>/*STEAM*/(function () { try { var i = (window.sgDesk && sgDesk.info && sgDesk.info()) || {}; window.SG_STEAM = 1; var n = i.steam && i.steam.name ? String(i.steam.name).replace(/[^\\p{L}\\p{N} _.-]/gu, "").trim().slice(0, 20) : ""; var a = localStorage.getItem("welten-acct"); if (!a || (n && a === "Spieler")) localStorage.setItem("welten-acct", n || "Spieler"); if (n) localStorage.setItem("welten-steamname", n); } catch (e) {} })();</script>`);
+  }
   fs.mkdirSync(path.join(APP, w), { recursive: true });
   fs.writeFileSync(path.join(APP, w, "index.html"), s);
   console.log("Welt", w || "sternenwrack/", Math.round(before / 1024) + " KB");
