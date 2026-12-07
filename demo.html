@@ -5725,9 +5725,10 @@ function forceWin(results) {
 
 /* ---------- Version und Änderungsprotokoll ---------- */
 // Schema: Beta 0.MINOR.PATCH — neue Features erhöhen MINOR, Korrekturen und kleine Verbesserungen PATCH. 1.0 bleibt der fertigen Version vorbehalten.
-const GAME_VERSION = "1.27.1";
+const GAME_VERSION = "1.27.2";
 const RELEASE_NAME = "Closed Beta 1.0";   // wird zu „Public Beta“, sobald das Spiel auf Steam ist
 const CHANGELOG = [
+  { v: "1.27.2", date: "07.12.2026", title: "Obere Leiste aufgeräumt", items: ["Funk-Anzeige komplett entfernt", "Wochen-Ereignis sitzt rechts in der Zeile mit dem Logo", "Knöpfe oben immer in einer Zeile – wird es eng, werden sie zu Symbolen"] },
   { v: "1.27.1", date: "07.12.2026", title: "Mehr Platz und Musik-Knopf", items: ["Wochen-Ereignis als kleine Pille neben den Boosts – Details per Klick", "Funk läuft jetzt als Pixel-Laufschrift unten im Fahrzeug-Fenster", "Turbo-Knopf sitzt in der Bedienzeile bei Einsatz und Autospin", "Musik-Knopf oben: Aus, Soundtrack A oder B direkt wählen"] },
   { v: "1.27.0", date: "07.12.2026", title: "Neue Musik", items: ["Neue Musik in allen fünf Welten: eigene Stücke statt Synth-Schleifen", "Bei Freispielen und Bonus blendet die Musik auf eine schnellere Feature-Version über", "Einstellungen: Soundtrack A oder B wählbar, gilt in allen Welten", "Eigene Gewinn-Fanfare je Welt, Komet-Klang beim seltenen Moment, eigene Musik im Koop-Automaten"] },
   { v: "1.26.3", date: "11.11.2026", title: "Vibration nur Android", items: ["Vibration-Einstellung nur noch auf Geräten, die es können (Android). Auf dem iPhone lässt Apple das für Webseiten nicht zu"] },
@@ -12704,7 +12705,15 @@ HELP_RULES.unshift(["#chPick", () => ["Charaktere", "Jeder Charakter hat einen e
 const LR_RARE = (() => { try { return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob("eyJzdGVybmVud3JhY2siOiB7Im4iOiAiR29sZGVuZXIgS29tZXQiLCAidCI6ICJFaW4gS29tZXQgYXVzIHB1cmVtIEdvbGQgcmFzdCBkdXJjaCBkZWluZW4gU2VrdG9yIOKAkyB1bmQgemllaHQgZWluZSBTcHVyIGF1cyBTY2jDpHR6ZW4gaGludGVyIHNpY2ggaGVyLiIsICJhIjogImNvbWV0IiwgImMiOiAiI2ZmZDE2NiJ9LCAidHJlaWJndXQiOiB7Im4iOiAiR29sZGVuZXIgV2FsIiwgInQiOiAiRWluIFdhbCBtaXQgZ29sZGVuZW4gU2NodXBwZW4gdGF1Y2h0IG5lYmVuIGRlbSBGbG/DnyBhdWYgdW5kIHNjaMO8dHRlbHQgTXVzY2hlbG4gdm9uIHNlaW5lbSBSw7xja2VuLiIsICJhIjogIndoYWxlIiwgImMiOiAiI2ZmZDE2NiJ9LCAiZWlzZW5mcm9udCI6IHsibiI6ICJHb2xkZW5lciBQYW56ZXIiLCAidCI6ICJIaW50ZXIgZGVyIFdlcmtzdGF0dCBzdGVodCBwbMO2dHpsaWNoIGVpbiB2ZXJnb2xkZXRlciBQYW56ZXIg4oCTIHZvbGxlciBFcnNhdHp0ZWlsZSB1bmQgU2NocmF1YmVuLiIsICJhIjogInRhbmsiLCAiYyI6ICIjZmZkMTY2In0sICJuZXVzdGFkdCI6IHsibiI6ICJHb2xkZW5lIFN0dW5kZSIsICJ0IjogIkRpZSBnYW56ZSBTa3lsaW5lIGxldWNodGV0IGdvbGRlbiDigJMgZGllIFN0YWR0IGZlaWVydCBkaWNoIG1pdCBlaW5lbSBSZWdlbiBhdXMgVGFsZXJuLiIsICJhIjogImNpdHkiLCAiYyI6ICIjZmZkMTY2In0sICJuZW9ua3Vlc3RlIjogeyJuIjogIkdvbGRlbmVyIEZsaXR6ZXIiLCAidCI6ICJFaW4gdmVyZ29sZGV0ZXIgU3BvcnR3YWdlbiBkcmlmdGV0IMO8YmVyIGRpZSBLw7xzdGVuc3RyYcOfZSB1bmQgaHVwdCBkaXIgZWluZW4gSmFja3BvdCB6dS4iLCAiYSI6ICJjYXIiLCAiYyI6ICIjZmZkMTY2In19"), c => c.charCodeAt(0)))); } catch (e) { return {}; } })();
 (function lrCss() { const st = document.createElement("style"); st.textContent = `
 /* ---- Wochen-Ereignis ---- */
-#wkRow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 6px 0 8px; } #wkRow > .boostbar { margin: 0; }
+@media (min-width: 761px) {
+  html body .topbar:has(> #wkEv) { display: grid !important; grid-template-columns: minmax(0, max-content) minmax(0, 1fr); align-items: center; column-gap: 14px; }
+  html body .topbar > .brand { grid-column: 1; min-width: 0; }
+  html body .topbar > #wkEv { grid-column: 2; justify-self: end; max-width: 100%; margin: 0; }
+  html body .topbar > .toggles { grid-column: 1 / -1; }
+}
+#wkEv .wk-tx { flex: 1 1 auto; overflow: hidden; }
+.topbar > .toggles { flex-basis: 100%; }
+@media (max-width: 760px) { .topbar > #wkEv { position: absolute; top: 10px; right: 10px; z-index: 3; } .topbar > #wkEv .wk-tx { display: none; } .topbar { position: relative; } }
 #wkEv { position: relative; display: inline-flex; align-items: center; gap: 7px; max-width: 100%; padding: 4px 11px 4px 5px; border-radius: 99px; cursor: pointer; overflow: hidden; isolation: isolate; background: color-mix(in srgb, var(--wc) 14%, rgba(6,10,22,.75)); border: 1px solid color-mix(in srgb, var(--wc) 55%, transparent); box-shadow: 0 0 12px color-mix(in srgb, var(--wc) 25%, transparent); }
 #wkEv:hover { background: color-mix(in srgb, var(--wc) 24%, rgba(6,10,22,.75)); }
 #wkEv::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(100deg, transparent 30%, color-mix(in srgb, var(--wc) 30%, transparent) 50%, transparent 70%); background-size: 250% 100%; animation: wkShine 5s linear infinite; }
@@ -12812,9 +12821,8 @@ if (typeof track === "function") { const trW = track; track = function (type, am
 /* Anzeige */
 function wkLeft(ms) { const d = Math.floor(ms / WK_DAY), h = Math.floor(ms % WK_DAY / 36e5); return d >= 1 ? `${d} T ${h} Std` : `${h} Std ${Math.floor(ms % 36e5 / 6e4)} Min`; }
 function wkRender() {
-  const bb = $("boostBar"); if (!bb || !bb.parentNode) return;
-  let row = $("wkRow"); if (!row) { bb.insertAdjacentHTML("beforebegin", `<div id="wkRow"></div>`); row = $("wkRow"); row.appendChild(bb); }
-  let el = $("wkEv"); if (!el) { row.insertAdjacentHTML("afterbegin", `<div id="wkEv" role="button" tabindex="0" aria-label="Wochen-Ereignis – Details"></div>`); el = $("wkEv"); el.addEventListener("click", wkOpen); el.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); wkOpen(); } }); }
+  const tb = document.querySelector(".topbar"), br = tb && tb.querySelector(".brand"); if (!br) return;
+  let el = $("wkEv"); if (!el) { br.insertAdjacentHTML("afterend", `<div id="wkEv" role="button" tabindex="0" aria-label="Wochen-Ereignis – Details"></div>`); el = $("wkEv"); el.addEventListener("click", wkOpen); el.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); wkOpen(); } }); }
   const w = wkInfo(0), cur = wkCur(); el.style.setProperty("--wc", w.color);
   el.title = w.name + ": " + w.fx.map(f => f[0]).join(" · ");
   el.innerHTML = `<span class="wk-ic">${ICONS[w.icon] || ""}</span><span class="wk-tx"><small>Woche</small><b>${w.name}</b></span><span class="wk-left">${wkLeft(w.end - Date.now())}</span>`;
@@ -13609,16 +13617,15 @@ document.addEventListener("click", e => { if (e.target.closest(".chip, .mms-sw, 
 })();
 
 (function lyCss() { const st = document.createElement("style"); st.textContent = `
-#shipview .radio.rp { position: absolute; left: 8px; right: 8px; bottom: 8px; z-index: 4; display: flex; align-items: center; gap: 7px; margin: 0; padding: 5px 8px; border-radius: 6px; pointer-events: none;
-  background: repeating-linear-gradient(0deg, rgba(0,0,0,.28) 0 1px, transparent 1px 3px), rgba(3,10,8,.78); border: 1px solid rgba(125,255,176,.32); box-shadow: inset 0 0 12px rgba(0,0,0,.6), 0 0 10px rgba(125,255,176,.12); font-size: 0; min-height: 0; }
-#shipview .radio.rp.hot { border-color: rgba(255,122,217,.5); }
-#shipview .radio.rp i { width: 6px; height: 6px; border-radius: 1px; }
-#shipview .radio.rp #radioText { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-#shipview .radio.rp .rp-cv { flex: 1; min-width: 0; height: 20px; image-rendering: pixelated; image-rendering: crisp-edges; filter: drop-shadow(0 0 3px rgba(125,255,176,.55)); }
-#shipview .radio.rp.hot .rp-cv { filter: drop-shadow(0 0 3px rgba(255,122,217,.6)); }
-@media (max-width: 760px) { #shipview .radio.rp { left: 6px; right: 6px; bottom: 6px; padding: 4px 6px; } #shipview .radio.rp .rp-cv { height: 16px; } }
-#shipview > .toast { bottom: 42px !important; }
-@media (max-width: 760px) { #shipview > .toast { bottom: 34px !important; } }
+.radio, .machine .radio, #shipview .radio { display: none !important; }
+@media (min-width: 761px) {
+  html body .topbar .toggles { flex-wrap: nowrap !important; justify-content: flex-start; gap: 6px !important; min-width: 0; max-width: 100%; }
+  html body .topbar .toggles > .chip { flex: none; padding-left: 10px; padding-right: 10px; gap: 6px; }
+  html body .topbar .toggles > .chip .tb-l { margin: 0; }
+  html body .topbar .toggles > .chip.tbc { gap: 0; padding-left: 9px; padding-right: 9px; }
+  html body .topbar .toggles > .chip.tbc .tb-l, html body .topbar .toggles > .chip.tbc > span:not(.mv-b) { display: none !important; }
+  html body .topbar .toggles > .chip.camp-chip { margin: 0; }
+}
 .bets .aurow { grid-area: au; display: flex; align-items: center; gap: 5px; min-width: 0; }
 .bets .aurow > #turbo { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; border: 1px solid var(--line); background: rgba(255,255,255,.03); color: var(--ink-soft); cursor: pointer; border-radius: 10px; font: 700 .72rem var(--f-body); letter-spacing: .08em; padding: 7px 10px; }
 html body .bets .aurow > #turbo { border-radius: 99px; padding: 6px 10px; font-size: 11px; border-color: rgba(255,255,255,.16); background: rgba(255,255,255,.05); }
@@ -13628,35 +13635,23 @@ html body .bets .aurow > #turbo { border-radius: 99px; padding: 6px 10px; font-s
 @media (max-width: 760px) { html body .bets .aurow > #turbo { font-size: 0; gap: 0; padding: 6px 8px; } .bets .aurow > #turbo svg { width: 14px; height: 14px; } }
 `; document.head.appendChild(st); })();
 
-/* Funk als Pixel-Laufschrift im Fahrzeug-Fenster */
-(function radioPixel() {
-  const r = document.querySelector(".machine .radio"), sv = document.getElementById("shipview"), span = document.getElementById("radioText");
-  if (!r || !sv || !span) return;
-  sv.appendChild(r); r.classList.add("rp");
-  const cv = document.createElement("canvas"); cv.className = "rp-cv"; cv.setAttribute("aria-hidden", "true"); r.appendChild(cv);
-  const H = 10, GAP = 48; let img = null, w = 0, x = 0, last = "";
-  function prep() {
-    const hot = r.classList.contains("hot");
-    const t = (span.textContent || "").replace(/^\s*[A-Za-zÄÖÜäöü]+:\s*/, "").toUpperCase();
-    const key = t + "|" + hot; if (key === last) return; last = key;
-    const off = document.createElement("canvas"), o = off.getContext("2d"); o.font = "bold 8px monospace";
-    w = Math.ceil(o.measureText(t).width) + 2; off.width = Math.max(1, w); off.height = H;
-    o.font = "bold 8px monospace"; o.textBaseline = "top"; o.fillStyle = hot ? "#ff8ade" : "#8dffbe"; o.fillText(t, 1, 1);
-    try { const d = o.getImageData(0, 0, off.width, H); for (let i = 3; i < d.data.length; i += 4) d.data[i] = d.data[i] > 100 ? 255 : 0; o.putImageData(d, 0, 0); } catch (e) {}
-    img = off; x = -8;
+/* Funk komplett entfernt (1.27.2) */
+/* Obere Leiste immer in einer Zeile: passt es nicht, werden Knöpfe nacheinander zu reinen Symbolen */
+(function tbOneRow() {
+  const ORDER = ["fbChip", "qsBtn", "sound", "menuBtn", "music", "olChip", "campPill", "spPill"];
+  function wrapTexts(c) { if (c.dataset.tbw) return; c.dataset.tbw = "1";
+    [...c.childNodes].forEach(n => { if (n.nodeType === 3 && n.textContent.trim()) { const s = document.createElement("span"); s.className = "tb-l"; n.parentNode.insertBefore(s, n); s.appendChild(n); } }); }
+  function fit() {
+    const tg = document.querySelector(".topbar .toggles"); if (!tg || matchMedia("(max-width: 760px)").matches) return;
+    tg.querySelectorAll(".tbc").forEach(c => c.classList.remove("tbc"));
+    ORDER.forEach(id => { const c = document.getElementById(id); if (c && c.parentNode === tg) wrapTexts(c); });
+    const avail = () => { const tb = tg.parentElement, cs = getComputedStyle(tb); return tb.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight); };
+    const need = () => { const kids = [...tg.children].filter(c => c.offsetParent); const gap = parseFloat(getComputedStyle(tg).columnGap) || 6; return kids.reduce((a, c) => a + c.getBoundingClientRect().width, 0) + gap * Math.max(0, kids.length - 1); };
+    for (const id of ORDER) { if (need() <= avail() - 2) break; const c = document.getElementById(id); if (c && c.parentNode === tg && c.offsetParent) c.classList.add("tbc"); }
   }
-  function draw() {
-    const W = Math.max(20, Math.floor(cv.clientWidth / (cv.clientHeight / H || 2)));
-    if (cv.width !== W) { cv.width = W; cv.height = H; }
-    const g = cv.getContext("2d"); g.clearRect(0, 0, W, H); if (!img) return;
-    if (w <= W) { g.drawImage(img, 0, 0); return; }
-    const p = Math.max(0, Math.floor(x)); g.drawImage(img, -p, 0); g.drawImage(img, -p + w + GAP, 0);
-    x += .6; if (x >= w + GAP) x = 0;
-  }
-  new MutationObserver(prep).observe(span, { childList: true, characterData: true, subtree: true });
-  new MutationObserver(prep).observe(r, { attributes: true, attributeFilter: ["class"] });
-  prep();
-  setInterval(() => { if (!document.hidden && cv.offsetParent) draw(); }, window.SG_ECO ? 90 : 45);
+  window.sgTbFit = fit;
+  fit(); [400, 1200, 2500, 5000].forEach(t => setTimeout(fit, t)); addEventListener("resize", () => { clearTimeout(fit.t); fit.t = setTimeout(fit, 120); });
+  try { const tg = document.querySelector(".topbar .toggles"); if (tg) new MutationObserver(() => { clearTimeout(fit.m); fit.m = setTimeout(fit, 200); }).observe(tg, { childList: true, subtree: true, characterData: true }); } catch (e) {}
 })();
 
 /* Turbo in die Bedienzeile (bei Einsatz und Autospin) – eigener Platz neben .auto, weil der Spielcode alle ".auto button" neu beschriftet */

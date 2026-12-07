@@ -2,6 +2,11 @@
 
 Versionsschema: **Beta 0.MINOR.PATCH**. Neue Features erhöhen MINOR, Korrekturen und kleine Verbesserungen PATCH. Version 1.0 ist der fertigen Fassung vorbehalten.
 
+## Beta 1.27.2 · Obere Leiste aufgeräumt · 07.12.2026
+- Funk-Anzeige komplett entfernt
+- Wochen-Ereignis sitzt rechts in der Zeile mit dem Logo
+- Knöpfe oben immer in einer Zeile – wird es eng, werden sie zu Symbolen
+
 ## Beta 1.27.1 · Mehr Platz und Musik-Knopf · 07.12.2026
 - Wochen-Ereignis als kleine Pille neben den Boosts – Details per Klick
 - Funk läuft jetzt als Pixel-Laufschrift unten im Fahrzeug-Fenster
