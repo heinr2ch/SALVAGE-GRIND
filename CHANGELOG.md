@@ -2,6 +2,9 @@
 
 Versionsschema: **Beta 0.MINOR.PATCH**. Neue Features erhöhen MINOR, Korrekturen und kleine Verbesserungen PATCH. Version 1.0 ist der fertigen Fassung vorbehalten.
 
+## Beta 1.28.1 · Übersetzungen · 07.12.2026
+- Neue Texte (Soundtrack, Wochen-Ereignis, Steam-Einladung, Steam Cloud, Demo) in allen 7 Sprachen
+
 ## Beta 1.28.0 · Steam-Ausgabe vorbereitet · 07.12.2026
 - Steam-Version: Open Beta, Steam-Konto statt Anmeldung, Spielstand in der Steam Cloud
 - Koop: Steam-Freunde direkt an den Tisch einladen
