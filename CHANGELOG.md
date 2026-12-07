@@ -2,6 +2,12 @@
 
 Versionsschema: **Beta 0.MINOR.PATCH**. Neue Features erhöhen MINOR, Korrekturen und kleine Verbesserungen PATCH. Version 1.0 ist der fertigen Fassung vorbehalten.
 
+## Beta 1.27.1 · Mehr Platz und Musik-Knopf · 07.12.2026
+- Wochen-Ereignis als kleine Pille neben den Boosts – Details per Klick
+- Funk läuft jetzt als Pixel-Laufschrift unten im Fahrzeug-Fenster
+- Turbo-Knopf sitzt in der Bedienzeile bei Einsatz und Autospin
+- Musik-Knopf oben: Aus, Soundtrack A oder B direkt wählen
+
 ## Beta 1.27.0 · Neue Musik · 07.12.2026
 - Neue Musik in allen fünf Welten: eigene Stücke statt Synth-Schleifen
 - Bei Freispielen und Bonus blendet die Musik auf eine schnellere Feature-Version über
