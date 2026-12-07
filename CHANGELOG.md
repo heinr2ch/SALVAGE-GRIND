@@ -2,6 +2,12 @@
 
 Versionsschema: **Beta 0.MINOR.PATCH**. Neue Features erhöhen MINOR, Korrekturen und kleine Verbesserungen PATCH. Version 1.0 ist der fertigen Fassung vorbehalten.
 
+## Beta 1.27.0 · Neue Musik · 07.12.2026
+- Neue Musik in allen fünf Welten: eigene Stücke statt Synth-Schleifen
+- Bei Freispielen und Bonus blendet die Musik auf eine schnellere Feature-Version über
+- Einstellungen: Soundtrack A oder B wählbar, gilt in allen Welten
+- Eigene Gewinn-Fanfare je Welt, Komet-Klang beim seltenen Moment, eigene Musik im Koop-Automaten
+
 ## Beta 1.26.3 · Vibration nur Android · 11.11.2026
 - Vibration-Einstellung nur noch auf Geräten, die es können (Android). Auf dem iPhone lässt Apple das für Webseiten nicht zu
 
